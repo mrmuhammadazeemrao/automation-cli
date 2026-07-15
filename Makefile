@@ -32,7 +32,7 @@ demo:             ## the story: chaos -> crash -> resume -> restart -> PROOF
 chaos:            ## soak: 200 jobs at ~60% fault rate + ledger proof
 	DEMO_BIN=$(BIN) bash scripts/chaos.sh
 
-test:             ## full suite (161 tests, under a minute)
+test:             ## full suite (168 tests, under a minute)
 	$(BIN)/pytest
 
 lint:

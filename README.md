@@ -20,7 +20,7 @@ no Docker.
 git clone https://github.com/mrmuhammadazeemrao/automation-cli && cd automation-cli
 make setup    # creates .venv and installs the package (one runtime dependency: httpx)
 make demo     # under a minute: chaos, a crash at the worst moment, a restart, and a proof
-make test     # 161 tests, under a minute
+make test     # 168 tests, under a minute
 make chaos    # optional soak: 200 jobs at ~60% fault rate
 ```
 
@@ -207,7 +207,7 @@ knowing it failed.
 
 ## Testing
 
-`make test` runs 161 tests in under a minute against the real simulator on ephemeral
+`make test` runs 168 tests in under a minute against the real simulator on ephemeral
 ports, with no HTTP mocking. Highlights: crash-window tests that kill the process at
 injected points and assert exactly one server-side execution per key; a two-process race on
 one state DB that must end with zero idempotent replays (the client alone prevents the
