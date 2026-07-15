@@ -102,6 +102,26 @@ def build_parser() -> argparse.ArgumentParser:
     verb.add_argument("-v", "--verbose", action="store_true", help="debug-level logs")
     verb.add_argument("-q", "--quiet", action="store_true", help="warnings and errors only")
 
+    # The same global flags, accepted AFTER the subcommand too, so both
+    # `automation-cli --json status` and `automation-cli status --json` work.
+    # default=SUPPRESS means an unspecified flag here does not clobber the
+    # value the main parser already set (argparse's subparser-default trap).
+    global_opts = argparse.ArgumentParser(add_help=False)
+    for args_, kwargs_ in (
+        (("--db",), {}),
+        (("--base-url",), {}),
+        (("--allow-http",), {"action": "store_true"}),
+        (("--ca-bundle",), {}),
+        (("--client-cert",), {}),
+        (("--client-key",), {}),
+        (("--json",), {"action": "store_true"}),
+        (("-v", "--verbose"), {"action": "store_true"}),
+        (("-q", "--quiet"), {"action": "store_true"}),
+    ):
+        global_opts.add_argument(
+            *args_, default=argparse.SUPPRESS, help=argparse.SUPPRESS, **kwargs_
+        )
+
     sub = p.add_subparsers(dest="command", required=True)
 
     tuning = argparse.ArgumentParser(add_help=False)
@@ -128,27 +148,30 @@ def build_parser() -> argparse.ArgumentParser:
              "(a restarted memory-only server), authorizing same-key resubmission",
     )
 
-    sp = sub.add_parser("submit", parents=[tuning], help="submit jobs from a JSONL file")
+    sp = sub.add_parser("submit", parents=[tuning, global_opts],
+                        help="submit jobs from a JSONL file")
     sp.add_argument("--file", required=True, help="JSONL file of jobs; '-' reads stdin")
 
-    st = sub.add_parser("status", help="show job states; with REF, the full attempt timeline")
+    st = sub.add_parser("status", parents=[global_opts],
+                        help="show job states; with REF, the full attempt timeline")
     st.add_argument("ref", nargs="?", metavar="REF",
                     help="client_order_id, idempotency key, or job id")
 
     sub.add_parser(
-        "resume", parents=[tuning, trust],
+        "resume", parents=[tuning, trust, global_opts],
         help="continue after a crash/interrupt: sweep stale work, reconcile, re-drive",
     )
     sub.add_parser(
-        "reconcile", parents=[trust],
+        "reconcile", parents=[trust, global_opts],
         help="resolve UNKNOWN jobs via GET /jobs/{key} (read-only, idempotent)",
     )
-    ex = sub.add_parser("export", help="write jobs as JSONL (dead-letter feed by default)")
+    ex = sub.add_parser("export", parents=[global_opts],
+                        help="write jobs as JSONL (dead-letter feed by default)")
     ex.add_argument("--state", action="append", default=None, metavar="STATE",
                     help="job state(s) to export [default: FAILED_PERMANENT]")
     ex.add_argument("--output", default="-", help="output path, '-' for stdout [default: -]")
     sub.add_parser(
-        "verify",
+        "verify", parents=[global_opts],
         help="AUDIT: cross-check local state against the simulator's ground-truth ledger",
     )
     return p
