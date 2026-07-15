@@ -40,6 +40,7 @@ step "Start flaky-service with ~60% fault rate (unseeded)"
   --p-500 0.30 --p-429 0.10 --p-timeout 0.05 --p-drop 0.10 --p-cut 0.05 \
   --hang-seconds 3 --retry-after 1 2>server-chaos.log &
 SERVER_PID=$!
+disown "$SERVER_PID" 2>/dev/null || true  # suppress the job-control "Terminated" notice on cleanup
 for _ in $(seq 1 40); do
   "$PY" -c "import httpx; httpx.get('$BASE/healthz', timeout=0.3)" 2>/dev/null && break
   sleep 0.25

@@ -35,8 +35,8 @@ from pathlib import Path
 
 import httpx
 
-from . import jsonlog
-from .backends import make_run_lock, open_store
+from . import __version__, jsonlog
+from .backends import is_postgres, make_run_lock, open_store
 from .client import SIGNING_KEY_ENV_VAR, TOKEN_ENV_VAR, ServiceClient, Timeouts
 from .exit_codes import ExitCode, for_states
 from .ratelimit import PauseGate, TokenBucket
@@ -82,6 +82,7 @@ def build_parser() -> argparse.ArgumentParser:
         epilog=_EXIT_CODE_EPILOG,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
+    p.add_argument("--version", action="version", version=f"automation-cli {__version__}")
     p.add_argument(
         "--db",
         default=default_db_path(),
@@ -194,6 +195,17 @@ def _validate_config(parser: argparse.ArgumentParser, args) -> None:
         problems.append(f"invalid --base-url {args.base_url!r}")
     if bool(args.client_cert) != bool(args.client_key):
         problems.append("--client-cert and --client-key must be given together")
+    # A SQLite --db that points at a directory is a config mistake the user made,
+    # not an internal error: catch it here (exit 2) before opening anything.
+    if not is_postgres(args.db) and os.path.isdir(args.db):
+        problems.append(f"--db {args.db!r} is a directory; give a file path")
+    # Reject a missing jobs file up front (exit 2) so no state DB or lock is
+    # created for a run that cannot proceed.
+    if getattr(args, "command", None) == "submit" and args.file != "-":
+        if not os.path.exists(args.file):
+            problems.append(f"--file {args.file!r}: no such file")
+        elif os.path.isdir(args.file):
+            problems.append(f"--file {args.file!r} is a directory")
     if hasattr(args, "rps"):
         if args.concurrency < 1:
             problems.append("--concurrency must be >= 1")

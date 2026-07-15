@@ -50,6 +50,7 @@ PYEOF
 start_server() {
   "$BIN/flaky-service" "${SERVER_ARGS[@]}" 2>>server-demo.log &
   SERVER_PID=$!
+  disown "$SERVER_PID" 2>/dev/null || true  # no "Terminated" job-control notice when we kill it
   for _ in $(seq 1 40); do
     "$PY" -c "import httpx; httpx.get('$BASE/healthz', timeout=0.3)" 2>/dev/null && return 0
     sleep 0.25
