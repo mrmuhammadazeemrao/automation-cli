@@ -24,6 +24,10 @@ make test     # 161 tests, under a minute
 make chaos    # optional soak: 200 jobs at ~60% fault rate
 ```
 
+`make setup` finds a Python 3.11+ interpreter automatically (it checks `python3.13`,
+`python3.12`, `python3.11`, then `python3`). If yours lives elsewhere, point it there:
+`make setup PYTHON=/path/to/python3.12`.
+
 To drive it by hand:
 
 ```bash
