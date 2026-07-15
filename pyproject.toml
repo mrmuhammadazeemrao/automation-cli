@@ -12,6 +12,9 @@ dependencies = [
     "httpx>=0.27,<1.0",
 ]
 
+[project.urls]
+Repository = "https://github.com/mrmuhammadazeemrao/automation-cli"
+
 [project.optional-dependencies]
 pg = [
     "psycopg[binary]>=3.1",

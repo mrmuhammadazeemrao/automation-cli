@@ -1,5 +1,7 @@
 # automation-cli
 
+[![ci](https://github.com/mrmuhammadazeemrao/automation-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/mrmuhammadazeemrao/automation-cli/actions/workflows/ci.yml)
+
 A command-line tool that submits jobs to an unreliable external service and makes sure each
 job runs exactly once, even when the service returns 500s, times out after doing the work,
 drops connections mid-response, rate limits us, or the CLI itself is killed mid-batch.
@@ -15,7 +17,7 @@ Requirements: Python 3.11+, macOS or Linux (WSL works), `make`. No accounts, no 
 no Docker.
 
 ```bash
-git clone <this repo> && cd automation-cli
+git clone https://github.com/mrmuhammadazeemrao/automation-cli && cd automation-cli
 make setup    # creates .venv and installs the package (one runtime dependency: httpx)
 make demo     # under a minute: chaos, a crash at the worst moment, a restart, and a proof
 make test     # 161 tests, under a minute
